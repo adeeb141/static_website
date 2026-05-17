@@ -1,0 +1,309 @@
+
+FULL STACK WEBSITE DEPLOYMENT ON FRESH EC2
+
+==================================================
+1. CONNECT TO EC2
+==================================================
+
+ssh -i ~/.ssh/your-key.pem ubuntu@YOUR_PUBLIC_IP
+
+If permission error happens:
+
+Permissions 0644 for 'your-key.pem' are too open
+
+Fix:
+
+chmod 400 ~/.ssh/your-key.pem
+
+Then reconnect:
+
+ssh -i ~/.ssh/your-key.pem ubuntu@YOUR_PUBLIC_IP
+
+
+==================================================
+2. INSTALL REQUIRED SOFTWARE
+==================================================
+
+Update system:
+
+sudo apt update
+
+Install nginx + git:
+
+sudo apt install nginx git -y
+
+Install Node.js:
+
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt install nodejs -y
+
+Install PM2:
+
+sudo npm install -g pm2
+
+Enable nginx:
+
+sudo systemctl enable nginx
+sudo systemctl start nginx
+
+
+==================================================
+3. CLONE PROJECT
+==================================================
+
+git clone YOUR_GITHUB_REPO
+cd YOUR_PROJECT
+
+
+==================================================
+4. BACKEND SETUP
+==================================================
+
+cd backend
+
+Install dependencies:
+
+npm install
+
+Create backend .env:
+
+nano .env
+
+Example:
+
+PORT=5000
+MONGO_URI=your_mongodb_uri
+JWT_KEY=your_secret
+
+Save nano:
+CTRL + O
+ENTER
+CTRL + X
+
+
+==================================================
+5. START BACKEND
+==================================================
+
+pm2 start index.js --name backend
+
+OR
+
+pm2 start server.js --name backend
+
+Save PM2:
+
+pm2 save
+
+Check PM2:
+
+pm2 status
+
+View logs:
+
+pm2 logs
+
+Restart backend after .env changes:
+
+pm2 restart backend
+
+
+==================================================
+6. FRONTEND SETUP
+==================================================
+
+cd ../frontend
+
+Install dependencies:
+
+npm install
+
+Create frontend .env:
+
+nano .env
+
+Example for Vite:
+
+VITE_API_URL=http://YOUR_PUBLIC_IP:5000
+
+Save nano:
+CTRL + O
+ENTER
+CTRL + X
+
+
+==================================================
+7. BUILD FRONTEND
+==================================================
+
+npm run build
+
+
+==================================================
+8. HOST FRONTEND USING NGINX
+==================================================
+
+Remove old nginx files:
+
+sudo rm -rf /var/www/html/*
+
+Copy Vite dist files:
+
+sudo cp -r dist/* /var/www/html/
+
+If React CRA:
+
+sudo cp -r build/* /var/www/html/
+
+Restart nginx:
+
+sudo systemctl restart nginx
+
+
+==================================================
+9. AWS SECURITY GROUP
+==================================================
+
+Allow inbound rules:
+
+22   -> SSH
+80   -> HTTP
+5000 -> Backend
+
+
+==================================================
+10. ACCESS WEBSITE
+==================================================
+
+Frontend:
+
+http://YOUR_PUBLIC_IP
+
+Backend:
+
+http://YOUR_PUBLIC_IP:5000
+
+
+==================================================
+IMPORTANT COMMANDS
+==================================================
+
+Show hidden files:
+
+ls -a
+
+Current folder:
+
+pwd
+
+Go back one folder:
+
+cd ..
+
+Go home:
+
+cd ~
+
+Delete folder:
+
+rm -rf foldername
+
+Check running ports:
+
+sudo lsof -i -P -n
+
+Check nginx status:
+
+sudo systemctl status nginx
+
+Restart nginx:
+
+sudo systemctl restart nginx
+
+Stop nginx:
+
+sudo systemctl stop nginx
+
+Start nginx:
+
+sudo systemctl start nginx
+
+Check PM2 apps:
+
+pm2 list
+
+Restart backend:
+
+pm2 restart backend
+
+Stop backend:
+
+pm2 stop backend
+
+Delete PM2 process:
+
+pm2 delete backend
+
+Delete all PM2 processes:
+
+pm2 delete all
+
+View PM2 logs:
+
+pm2 logs
+
+Check Node version:
+
+node -v
+
+Check npm version:
+
+npm -v
+
+Check git version:
+
+git --version
+
+See EC2 public IP:
+
+curl ifconfig.me
+
+Check files in nginx html:
+
+ls /var/www/html
+
+Check backend env:
+
+cat .env
+
+Check if backend is running on port 5000:
+
+sudo lsof -i :5000
+
+Rebuild frontend after frontend .env changes:
+
+npm run build
+
+Then copy again:
+
+sudo rm -rf /var/www/html/*
+sudo cp -r dist/* /var/www/html/
+
+
+==================================================
+COMMON MISTAKES
+==================================================
+
+1. Forgot npm run build after frontend .env changes
+
+2. Forgot pm2 restart backend after backend .env changes
+
+3. Security group missing port 80 or 5000
+
+4. Wrong API URL in frontend .env
+
+5. Forgot to copy dist files again after build
+
+6. Backend crashed due to wrong Mongo URI
+
+7. Copied dist folder instead of dist/*
