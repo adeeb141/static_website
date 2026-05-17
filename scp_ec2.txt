@@ -1,0 +1,128 @@
+Secure File Sharing Between Cloud Instances (AWS EC2)
+
+1. Launch Two EC2 Instances
+
+---
+
+Create:
+
+* VM1
+* VM2
+
+Configuration:
+
+* Ubuntu AMI
+* Same VPC
+* Same subnet (recommended)
+* Configure Security Group to allow SSH (port 22)
+
+Example:
+VM1
+
+* Public IP: PUBLIC_ADDRESS1
+* Private IP: PRIVATE_ADDRESS1
+
+VM2
+
+* Public IP: PUBLIC_ADDRESS2
+* Private IP: PRIVATE_ADDRESS2
+
+2. Connect to VM1
+
+---
+
+From local machine:
+
+ssh -i key1.pem ubuntu@PUBLIC_ADDRESS1
+
+3. Copy VM2 Key to VM1
+
+---
+
+If VM2 uses a different PEM key, copy it into VM1.
+
+Run on LOCAL machine:
+
+scp -i key1.pem key2.pem ubuntu@PUBLIC_ADDRESS1:~
+
+If both VMs use same PEM file, this step is not required.
+
+4. Verify Files in VM1
+
+---
+
+Inside VM1:
+
+ls
+
+Example output:
+key2.pem
+test.txt
+
+5. Set Proper Permissions
+
+---
+
+chmod 400 key2.pem
+
+6. Create a Sample File
+
+---
+
+echo "Hello from VM1" > test.txt
+
+7. Securely Transfer File from VM1 to VM2
+
+---
+
+Using private IP communication:
+
+scp -i key2.pem test.txt ubuntu@PRIVATE_ADDRESS2:~
+
+If both VMs use same PEM:
+
+scp -i key1.pem test.txt ubuntu@PRIVATE_ADDRESS2:~
+
+8. Verify File on VM2
+
+---
+
+From local machine:
+
+ssh -i key2.pem ubuntu@PUBLIC_ADDRESS2
+
+Check file:
+
+cat test.txt
+
+9. Result
+
+---
+
+The file is securely transferred between two cloud instances using SCP over SSH within a virtual private network.
+
+## Important Viva Questions
+
+Q. Why use private IP instead of public IP?
+
+* More secure communication inside VPC.
+
+Q. What is SCP?
+
+* Secure Copy Protocol used for encrypted file transfer.
+
+Q. Why chmod 400 on PEM file?
+
+* Restricts permissions so SSH accepts the private key.
+
+Q. What is the role of Security Groups?
+
+* Acts as firewall controlling traffic to EC2 instances.
+
+Q. Why same VPC?
+
+* Allows internal communication between cloud instances.
+
+Q. What provides secure communication?
+
+* SSH encryption and key-based authentication.
